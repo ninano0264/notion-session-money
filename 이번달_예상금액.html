@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: #0f0f0f; color: #f0ede8; min-height: 100vh; padding: 24px; }
+
+  h1 { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 22px; color: #f0ede8; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #555; margin-bottom: 24px; letter-spacing: 1.5px; text-transform: uppercase; }
+
+  .main-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 14px; padding: 24px; margin-bottom: 14px; }
+  .card-label { font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 2px; color: #666; margin-bottom: 10px; }
+  .total-amount { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 40px; color: #d4a853; margin-bottom: 6px; }
+  .month-badge { background: #222; border-radius: 6px; color: #666; font-size: 11px; font-weight: 400; padding: 4px 10px; display: inline-block; margin-bottom: 20px; }
+
+  .breakdown { border-top: 1px solid #242424; padding-top: 16px; }
+  .breakdown-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e1e1e; }
+  .breakdown-name { font-size: 13px; font-weight: 400; color: #ccc; }
+  .breakdown-detail { font-size: 11px; font-weight: 300; color: #555; margin-top: 2px; }
+  .breakdown-amt { font-size: 14px; font-weight: 500; color: #f0ede8; }
+
+  .btn-row { display: flex; gap: 10px; }
+  .btn-calc { background: #d4a853; border: none; border-radius: 10px; color: #0f0f0f; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 700; padding: 13px; flex: 1; transition: all 0.2s; }
+  .btn-calc:hover { background: #e6ba6a; transform: translateY(-1px); }
+  .btn-settings { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; color: #888; cursor: pointer; padding: 13px 14px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+  .btn-settings:hover { border-color: #d4a853; }
+  .btn-settings svg { display: block; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .overlay.show { display: flex; }
+  .modal { background: #161616; border: 1px solid #2a2a2a; border-radius: 16px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; padding: 24px; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .modal-title { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 18px; }
+  .btn-close { background: none; border: none; color: #666; cursor: pointer; font-size: 22px; font-family: 'Noto Sans KR', sans-serif; transition: color 0.2s; }
+  .btn-close:hover { color: #f0ede8; }
+
+  .section-divider { font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 2px; color: #555; margin: 20px 0 12px; border-top: 1px solid #222; padding-top: 16px; }
+
+  .input-group { margin-bottom: 12px; }
+  .input-label { font-size: 12px; font-weight: 400; color: #888; margin-bottom: 6px; display: block; }
+  input[type="text"], input[type="password"], input[type="number"] { background: #111; border: 1px solid #2a2a2a; border-radius: 8px; color: #f0ede8; font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 400; padding: 10px 12px; width: 100%; transition: border-color 0.2s; }
+  input:focus { outline: none; border-color: #d4a853; }
+
+  .agency-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .fee-wrap { display: flex; align-items: center; gap: 4px; }
+  .won { font-size: 11px; font-weight: 300; color: #555; }
+  .btn-rm { background: none; border: 1px solid #2a2a2a; border-radius: 6px; color: #555; cursor: pointer; font-size: 16px; height: 36px; width: 36px; transition: all 0.2s; }
+  .btn-rm:hover { border-color: #c0392b; color: #c0392b; }
+  .btn-add-agency { background: none; border: 1px dashed #333; border-radius: 8px; color: #666; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-size: 12px; font-weight: 400; padding: 8px; width: 100%; transition: all 0.2s; margin-top: 4px; }
+  .btn-add-agency:hover { border-color: #d4a853; color: #d4a853; }
+
+  .btn-save { background: #d4a853; border: none; border-radius: 10px; color: #0f0f0f; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 700; padding: 13px; width: 100%; margin-top: 20px; transition: all 0.2s; }
+  .btn-save:hover { background: #e6ba6a; }
+
+  .empty-state { text-align: center; padding: 32px 0; color: #444; font-size: 13px; font-weight: 300; }
+  .loading { text-align: center; color: #666; font-size: 13px; font-weight: 300; padding: 20px; }
+  .error { background: #1a0f0f; border: 1px solid #3a1f1f; border-radius: 8px; color: #e74c3c; font-size: 12px; font-weight: 400; padding: 12px; margin-top: 12px; display: none; }
+  .tag { background: #222; border-radius: 4px; font-size: 10px; font-weight: 400; color: #666; padding: 2px 6px; margin-left: 6px; }
+</style>
+</head>
+<body>
+
+<h1>이번 달 예상 금액</h1>
+<p class="subtitle">Session · Calendar 연동</p>
+
+<div class="main-card">
+  <div class="card-label">이번 달 예상 수입</div>
+  <div class="total-amount" id="totalAmount">₩—</div>
+  <div class="month-badge" id="monthBadge">계산 전</div>
+  <div class="breakdown" id="breakdown">
+    <div class="empty-state">아래 버튼을 눌러 계산해주세요</div>
+  </div>
+</div>
+
+<div class="error" id="error"></div>
+
+<div class="btn-row">
+  <button class="btn-calc" onclick="calculate()">계산하기</button>
+  <button class="btn-settings" onclick="openSettings()" title="설정">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M9 1.5C7.067 1.5 5.5 3.067 5.5 5C5.5 6.933 7.067 8.5 9 8.5C10.933 8.5 12.5 6.933 12.5 5C12.5 3.067 10.933 1.5 9 1.5ZM4 5C4 2.239 6.239 0 9 0C11.761 0 14 2.239 14 5C14 7.761 11.761 10 9 10C6.239 10 4 7.761 4 5Z" fill="#888"/>
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M3 14.5C3 12.567 4.567 11 6.5 11H11.5C13.433 11 15 12.567 15 14.5V17C15 17.414 14.664 17.75 14.25 17.75C13.836 17.75 13.5 17.414 13.5 17V14.5C13.5 13.395 12.605 12.5 11.5 12.5H6.5C5.395 12.5 4.5 13.395 4.5 14.5V17C4.5 17.414 4.164 17.75 3.75 17.75C3.336 17.75 3 17.414 3 17V14.5Z" fill="#888"/>
+    </svg>
+  </button>
+</div>
+
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">설정</span>
+      <button class="btn-close" onclick="closeSettings()">×</button>
+    </div>
+
+    <div class="section-divider">노션 연동</div>
+    <div class="input-group">
+      <label class="input-label">Integration Token</label>
+      <input type="password" id="s-token" placeholder="ntn_xxxxxxxxxxxxxxxx">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Calendar DB ID</label>
+      <input type="text" id="s-dbId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+    </div>
+
+    <div class="section-divider">기관별 세션비 <span class="tag">세션비 × 회기 수 = 금액</span></div>
+    <div id="agencyList"></div>
+    <button class="btn-add-agency" onclick="addAgency()">+ 기관 추가</button>
+
+    <button class="btn-save" onclick="saveSettings()">저장</button>
+  </div>
+</div>
+
+<script>
+  let settings = { token: '', dbId: '', agencies: [{ name: '나래상담센터', fee: 24000 }] };
+  try { const s = localStorage.getItem('salary_settings'); if (s) settings = JSON.parse(s); } catch(e) {}
+
+  function openSettings() {
+    document.getElementById('s-token').value = settings.token;
+    document.getElementById('s-dbId').value = settings.dbId;
+    renderAgencies();
+    document.getElementById('overlay').classList.add('show');
+  }
+  function closeSettings() { document.getElementById('overlay').classList.remove('show'); }
+  function handleOverlayClick(e) { if (e.target === document.getElementById('overlay')) closeSettings(); }
+
+  function renderAgencies() {
+    document.getElementById('agencyList').innerHTML = settings.agencies.map((a, i) => `
+      <div class="agency-row">
+        <input type="text" value="${a.name}" placeholder="기관명" onchange="settings.agencies[${i}].name = this.value">
+        <div class="fee-wrap">
+          <input type="number" value="${a.fee}" placeholder="0" onchange="settings.agencies[${i}].fee = parseInt(this.value)||0">
+          <span class="won">원</span>
+        </div>
+        <button class="btn-rm" onclick="removeAgency(${i})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function addAgency() { settings.agencies.push({ name: '', fee: 0 }); renderAgencies(); }
+  function removeAgency(i) { settings.agencies.splice(i, 1); renderAgencies(); }
+
+  function saveSettings() {
+    settings.token = document.getElementById('s-token').value.trim();
+    settings.dbId = document.getElementById('s-dbId').value.trim();
+    try { localStorage.setItem('salary_settings', JSON.stringify(settings)); } catch(e) {}
+    closeSettings();
+    document.getElementById('monthBadge').textContent = '저장됐어요!';
+    setTimeout(() => document.getElementById('monthBadge').textContent = '계산 전', 2000);
+  }
+
+  async function calculate() {
+    if (!settings.token) { showError('⚙️ 설정에서 토큰을 입력해주세요.'); return; }
+    if (!settings.dbId) { showError('⚙️ 설정에서 DB ID를 입력해주세요.'); return; }
+
+    document.getElementById('error').style.display = 'none';
+    document.getElementById('breakdown').innerHTML = '<div class="loading">불러오는 중...</div>';
+    document.getElementById('totalAmount').textContent = '₩—';
+
+    try {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const firstDay = new Date(year, month, 1).toISOString().split('T')[0];
+      const lastDay = new Date(year, month + 1, 0).toISOString().split('T')[0];
+
+      let allPages = [], hasMore = true, cursor;
+      while (hasMore) {
+        const body = { filter: { and: [{ property: "세션 날짜", date: { on_or_after: firstDay } }, { property: "세션 날짜", date: { on_or_before: lastDay } }] }, page_size: 100 };
+        if (cursor) body.start_cursor = cursor;
+        const res = await fetch(`https://api.notion.com/v1/databases/${settings.dbId}/query`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${settings.token}`, 'Notion-Version': '2022-06-28', 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) { const err = await res.json(); throw new Error(err.message || 'API 오류'); }
+        const data = await res.json();
+        allPages = allPages.concat(data.results);
+        hasMore = data.has_more;
+        cursor = data.next_cursor;
+      }
+
+      const counts = {};
+      settings.agencies.forEach(a => counts[a.name] = 0);
+      allPages.forEach(page => {
+        const ag = page.properties['기관']?.select?.name;
+        if (ag && counts[ag] !== undefined) counts[ag]++;
+      });
+
+      let total = 0;
+      const rows = settings.agencies.map(a => {
+        const count = counts[a.name] || 0;
+        const amount = count * a.fee;
+        total += amount;
+        return { name: a.name, count, fee: a.fee, amount };
+      });
+
+      const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+      document.getElementById('totalAmount').textContent = `₩${total.toLocaleString()}`;
+      document.getElementById('monthBadge').textContent = `${year}년 ${monthNames[month]} · 총 ${allPages.length}회기`;
+      document.getElementById('breakdown').innerHTML = rows.map(r => `
+        <div class="breakdown-row">
+          <div>
+            <div class="breakdown-name">${r.name}</div>
+            <div class="breakdown-detail">${r.count}회기 × ${r.fee.toLocaleString()}원</div>
+          </div>
+          <div class="breakdown-amt">₩${r.amount.toLocaleString()}</div>
+        </div>
+      `).join('') || '<div class="empty-state">데이터 없음</div>';
+
+    } catch(e) {
+      showError('오류: ' + e.message);
+      document.getElementById('breakdown').innerHTML = '<div class="empty-state">다시 시도해주세요</div>';
+    }
+  }
+
+  function showError(msg) { const el = document.getElementById('error'); el.textContent = msg; el.style.display = 'block'; }
+</script>
+</body>
+</html>
